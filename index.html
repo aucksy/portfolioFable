@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aakash Pahuja — Product Designer & Vibe-Coder</title>
+<meta name="description" content="Vibe coding may be easy — shipping experiences people love takes obsession. Product designer & app builder: six shipped Android apps, enterprise product at American Express, and a life of iron, strings and boss fights.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=Playfair+Display:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0b10;
+  --ink-2:#12121a;
+  --charcoal:#191924;
+  --warm-white:#f5f2ec;
+  --warm-white-dim:#c9c4ba;
+  --mist:#9a95a8;
+  --cool:#6e8bff;
+  --cool-glow:rgba(110,139,255,.4);
+  --cool-soft:rgba(110,139,255,.09);
+  --violet:#9d7bff;
+  --pink:#ff8ec7;
+  --amber:#ffb35c;
+  --amber-glow:rgba(255,179,92,.35);
+  --gold:#e8c06a;
+  --heading:'Playfair Display',Georgia,serif;
+  --body:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+html,body{background:var(--ink);color:var(--warm-white);font-family:var(--body);overflow-x:clip}
+body{cursor:none}
+@media (hover:none),(max-width:900px){body{cursor:auto}}
+::selection{background:var(--cool);color:#fff}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:none;border:none;background:none;color:inherit}
+@media (hover:none),(max-width:900px){button{cursor:pointer}}
+
+/* ---------- cursor ---------- */
+#cursor-dot,#cursor-ring{position:fixed;top:0;left:0;pointer-events:none;border-radius:50%;z-index:9998}
+#cursor-dot{width:6px;height:6px;background:#fff;mix-blend-mode:difference;transform:translate(-50%,-50%)}
+#cursor-ring{width:36px;height:36px;border:1px solid rgba(245,242,236,.35);transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s,box-shadow .3s}
+#cursor-ring.hovering{width:60px;height:60px;border-color:var(--cool);box-shadow:0 0 24px var(--cool-glow)}
+@media (hover:none),(max-width:900px){#cursor-dot,#cursor-ring{display:none}}
+
+/* ---------- overlays ---------- */
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:99;background:radial-gradient(ellipse at center,transparent 52%,rgba(8,8,12,.5) 100%)}
+#particles{position:fixed;inset:0;pointer-events:none;z-index:15;opacity:.5}
+#tint{position:fixed;inset:0;pointer-events:none;z-index:5;transition:background 1.2s ease;background:linear-gradient(180deg,rgba(110,139,255,.05),transparent 60%)}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .9s ease,filter .9s ease}
+#loader.done{opacity:0;filter:blur(8px);pointer-events:none}
+#loader .mark{font-family:var(--heading);font-weight:400;letter-spacing:.42em;font-size:15px;text-transform:uppercase;color:var(--warm-white);padding-left:.42em}
+#loader .line{width:56px;height:1px;background:linear-gradient(90deg,transparent,rgba(245,242,236,.4),transparent)}
+#loader .bar{width:150px;height:2px;background:rgba(245,242,236,.1);border-radius:2px;overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--cool),var(--pink),var(--amber));border-radius:2px;transition:width .25s ease}
+#loader .pct{font-size:10px;letter-spacing:.35em;color:var(--mist)}
+
+/* ---------- chapter nav ---------- */
+#chapters{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:16px}
+#chapters a{width:8px;height:8px;border-radius:50%;background:rgba(245,242,236,.22);display:block;position:relative;transition:background .4s,box-shadow .4s,transform .4s}
+#chapters a span{position:absolute;right:20px;top:50%;transform:translateY(-50%) translateX(6px);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--warm-white-dim);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
+#chapters a:hover span{opacity:1;transform:translateY(-50%) translateX(0)}
+#chapters a.active{background:var(--cool);box-shadow:0 0 14px var(--cool-glow);transform:scale(1.35)}
+#chapters.warm a.active{background:var(--amber);box-shadow:0 0 14px var(--amber-glow)}
+@media (max-width:900px){#chapters{display:none}}
+
+/* ---------- hero scrub ---------- */
+#animation-section{position:relative;height:750vh}
+#canvas-container{position:sticky;top:0;height:100vh;width:100%;overflow:hidden}
+#hero-canvas{width:100%;height:100%;display:block}
+.canvas-bottom-grad{position:absolute;left:0;right:0;bottom:0;height:38vh;background:linear-gradient(180deg,transparent,rgba(11,11,16,.78));pointer-events:none}
+.canvas-top-grad{position:absolute;left:0;right:0;top:0;height:14vh;background:linear-gradient(0deg,transparent,rgba(11,11,16,.5));pointer-events:none}
+
+.scroll-text{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;padding:0 6vw 11vh;opacity:0;visibility:hidden;transform:translateY(24px);filter:blur(8px);transition:opacity .7s ease,transform .7s ease,filter .7s ease,visibility .7s;pointer-events:none;text-align:center}
+@media (max-width:900px){.scroll-text{padding-bottom:16vh}.scroll-cue{bottom:22px}}
+.scroll-text .inner{text-shadow:0 2px 22px rgba(8,8,12,.6),0 1px 6px rgba(8,8,12,.5)}
+.hero-title .grad,.obsession{text-shadow:none}
+.scroll-text.visible{opacity:1;visibility:visible;transform:translateY(0);filter:blur(0)}
+.scroll-text .inner{max-width:900px}
+.overline{font-size:10px;letter-spacing:.44em;text-transform:uppercase;color:var(--warm-white-dim);margin-bottom:18px;font-weight:500}
+.overline .dot{color:var(--cool)}
+.hero-title{font-family:var(--heading);font-weight:300;font-size:clamp(40px,7vw,96px);line-height:1.04;letter-spacing:-.01em}
+.hero-title em{font-style:italic;font-weight:400}
+.hero-sub{font-size:clamp(13px,1.4vw,17px);font-weight:300;color:var(--warm-white-dim);letter-spacing:.06em;margin-top:22px;line-height:1.7}
+.hero-name{font-family:var(--body);font-weight:700;font-size:clamp(16px,2vw,26px);letter-spacing:.3em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(8,8,12,.9),0 0 34px rgba(8,8,12,.7);padding-left:.3em}
+.hero-role{font-size:clamp(10px,1.1vw,13px);font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--warm-white);text-shadow:0 2px 8px rgba(8,8,12,.9),0 0 26px rgba(8,8,12,.7);margin:12px 0 20px;padding-left:.32em}
+.hero-role .dot{color:var(--cool)}
+.hero-title .grad{background:linear-gradient(100deg,var(--cool) 0%,var(--violet) 40%,var(--pink) 75%,var(--amber) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.obsession{font-family:var(--heading);font-style:italic;font-weight:500;background:linear-gradient(100deg,var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.craft-words{display:flex;gap:clamp(10px,2.4vw,26px);justify-content:center;flex-wrap:wrap;margin-top:26px;font-size:clamp(12px,1.5vw,18px);letter-spacing:.28em;text-transform:uppercase;font-weight:300;color:var(--warm-white-dim)}
+.craft-words .sep{color:var(--cool);opacity:.8}
+.scroll-cue{position:fixed;bottom:34px;left:50%;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;align-items:center;gap:9px;opacity:0;transition:opacity 1s ease 1.4s;pointer-events:none}
+.scroll-cue.on{opacity:.75}
+.scroll-cue span{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--warm-white-dim)}
+.scroll-cue .stem{width:1px;height:44px;background:linear-gradient(180deg,var(--warm-white-dim),transparent);position:relative;overflow:hidden}
+.scroll-cue .stem i{position:absolute;top:-40%;left:0;width:100%;height:40%;background:var(--cool);animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{to{top:110%}}
+
+/* letter split */
+.split .ch{display:inline-block;opacity:0;transform:translateY(.55em) rotate(3deg);transition:opacity .6s cubic-bezier(.2,.65,.3,1),transform .6s cubic-bezier(.2,.65,.3,1)}
+.visible .split .ch,.inview .split .ch{opacity:1;transform:translateY(0) rotate(0)}
+
+/* ---------- shared section chrome ---------- */
+section.block{position:relative;padding:clamp(90px,14vh,160px) 6vw;max-width:1280px;margin:0 auto}
+.sec-overline{font-size:10px;letter-spacing:.44em;text-transform:uppercase;font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.sec-overline::before{content:"";width:34px;height:1px;background:currentColor;opacity:.5}
+.sec-title{font-family:var(--heading);font-weight:300;font-size:clamp(34px,4.6vw,64px);line-height:1.08;letter-spacing:-.01em;max-width:820px}
+.sec-title em{font-style:italic}
+.sec-body{font-weight:300;font-size:clamp(14px,1.25vw,17px);line-height:1.8;color:var(--warm-white-dim);max-width:640px;margin-top:22px}
+
+.reveal{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity .9s cubic-bezier(.2,.65,.3,1),transform .9s cubic-bezier(.2,.65,.3,1),filter .9s}
+.reveal.inview{opacity:1;transform:translateY(0);filter:blur(0)}
+.reveal[data-delay="1"]{transition-delay:.12s}.reveal[data-delay="2"]{transition-delay:.24s}.reveal[data-delay="3"]{transition-delay:.36s}.reveal[data-delay="4"]{transition-delay:.48s}
+
+.glass{background:rgba(245,242,236,.032);border:1px solid rgba(245,242,236,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px}
+
+/* ---------- apps ---------- */
+#apps{max-width:1320px}
+#apps .sec-overline{color:var(--cool)}
+.app-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:64px}
+.app-card{position:relative;padding:34px 34px 0;overflow:hidden;transition:transform .5s cubic-bezier(.2,.65,.3,1),border-color .5s,background .5s;display:flex;flex-direction:column}
+.app-card:hover{transform:translateY(-6px);border-color:rgba(110,139,255,.35);background:rgba(245,242,236,.05)}
+.app-card .glowbar{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--app-c1),var(--app-c2));opacity:.85}
+.app-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.app-icon{width:52px;height:52px;border-radius:13px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45);flex-shrink:0}
+.app-icon.mono{display:flex;align-items:center;justify-content:center;font-family:var(--heading);font-size:22px;font-style:italic;background:linear-gradient(135deg,var(--app-c1),var(--app-c2));color:#0d0d12;font-weight:600}
+.app-name{font-family:var(--heading);font-size:26px;font-weight:400}
+.app-tag{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--mist);margin-top:4px}
+.app-desc{font-weight:300;font-size:14.5px;line-height:1.75;color:var(--warm-white-dim);max-width:52ch}
+.app-more{margin:18px 0 0;align-self:flex-start;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--cool);display:inline-flex;align-items:center;gap:8px;padding:10px 0;transition:gap .3s}
+.app-more:hover{gap:14px}
+.app-shots{display:flex;gap:14px;margin-top:26px;justify-content:center;align-items:flex-end;min-height:150px}
+.phone{border-radius:18px 18px 0 0;border:5px solid #23232e;border-bottom:none;background:#23232e;overflow:hidden;width:clamp(110px,10.5vw,150px);box-shadow:0 -14px 44px rgba(0,0,0,.5);transform:translateY(14px);transition:transform .6s cubic-bezier(.2,.65,.3,1)}
+.phone img{border-radius:12px 12px 0 0}
+.app-card:hover .phone{transform:translateY(4px)}
+.app-card:hover .phone:nth-child(2){transform:translateY(0)}
+.app-card.slim{padding-bottom:34px}
+@media (max-width:960px){.app-grid{grid-template-columns:1fr}}
+
+/* app modal */
+#app-modal{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:4vw}
+#app-modal.open{display:flex}
+#app-modal .backdrop{position:absolute;inset:0;background:rgba(8,8,12,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#app-modal .sheet{position:relative;max-width:860px;width:100%;max-height:86vh;overflow-y:auto;padding:44px;border-radius:24px;background:rgba(18,18,26,.96);border:1px solid rgba(245,242,236,.1);animation:sheet .5s cubic-bezier(.2,.65,.3,1)}
+@keyframes sheet{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+#app-modal .close{position:absolute;top:20px;right:24px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--mist);padding:8px}
+#app-modal .close:hover{color:var(--warm-white)}
+#app-modal h3{font-family:var(--heading);font-weight:400;font-size:34px;display:flex;align-items:center;gap:16px}
+#app-modal h3 img{width:44px;height:44px;border-radius:11px}
+#app-modal .m-tag{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--cool);margin:10px 0 18px}
+#app-modal .m-body{font-weight:300;font-size:15px;line-height:1.8;color:var(--warm-white-dim)}
+#app-modal ul{list-style:none;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+#app-modal ul li{font-size:13.5px;font-weight:300;color:var(--warm-white-dim);line-height:1.6;padding-left:20px;position:relative}
+#app-modal ul li::before{content:"◆";position:absolute;left:0;top:1px;font-size:8px;color:var(--cool)}
+#app-modal ul li b{color:var(--warm-white);font-weight:500}
+#app-modal .m-shots{display:flex;gap:16px;margin-top:30px;overflow-x:auto;padding-bottom:8px}
+#app-modal .m-shots img{width:170px;border-radius:14px;border:1px solid rgba(245,242,236,.1)}
+@media (max-width:700px){#app-modal ul{grid-template-columns:1fr}#app-modal .sheet{padding:30px 22px}}
+
+/* ---------- amex ---------- */
+#work .sec-overline{color:var(--violet)}
+.amex-panel{margin-top:60px;padding:clamp(30px,4vw,54px);position:relative;overflow:hidden}
+.amex-panel::after{content:"";position:absolute;top:-40%;right:-18%;width:60%;height:180%;background:radial-gradient(closest-side,rgba(157,123,255,.14),transparent);pointer-events:none}
+.amex-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px}
+.amex-role{font-family:var(--heading);font-size:clamp(22px,2.6vw,32px);font-weight:400}
+.amex-co{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--violet);font-weight:600}
+.amex-projects{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+.proj{padding:26px;border-radius:16px;background:rgba(245,242,236,.028);border:1px solid rgba(245,242,236,.06);transition:border-color .4s,transform .4s}
+.proj:hover{border-color:rgba(157,123,255,.35);transform:translateY(-4px)}
+.proj .p-status{font-size:9px;letter-spacing:.3em;text-transform:uppercase;padding:5px 12px;border-radius:99px;display:inline-block;margin-bottom:14px}
+.proj .p-status.now{background:rgba(110,139,255,.12);color:var(--cool);border:1px solid rgba(110,139,255,.3)}
+.proj .p-status.done{background:rgba(120,220,150,.1);color:#8be0a4;border:1px solid rgba(120,220,150,.25)}
+.proj h4{font-family:var(--heading);font-weight:400;font-size:21px;margin-bottom:10px}
+.proj p{font-weight:300;font-size:13.5px;line-height:1.75;color:var(--warm-white-dim)}
+.amex-prior{margin-top:30px;padding-top:26px;border-top:1px solid rgba(245,242,236,.07);font-weight:300;font-size:13.5px;line-height:1.8;color:var(--mist);max-width:70ch}
+.amex-prior b{color:var(--warm-white-dim);font-weight:500}
+@media (max-width:820px){.amex-projects{grid-template-columns:1fr}}
+
+/* ---------- play divider ---------- */
+#play-divider{position:relative;padding:22vh 6vw;text-align:center;overflow:hidden}
+#play-divider .big{font-family:var(--heading);font-weight:300;font-size:clamp(52px,10vw,150px);line-height:1;letter-spacing:-.01em}
+#play-divider .big em{font-style:italic;background:linear-gradient(100deg,var(--amber),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+#play-divider .sub{margin-top:22px;font-size:clamp(12px,1.3vw,16px);letter-spacing:.2em;text-transform:uppercase;color:var(--warm-white-dim);font-weight:300}
+
+/* ---------- lift ---------- */
+#lift .sec-overline{color:var(--amber)}
+.lift-wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:60px;align-items:center;margin-top:50px}
+.stat-huge{font-family:var(--heading);font-weight:300;font-size:clamp(64px,9vw,138px);line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stat-huge .unit{font-size:.32em;color:var(--amber);font-style:italic}
+.stat-cap{font-size:11px;letter-spacing:.36em;text-transform:uppercase;color:var(--warm-white-dim);margin-top:16px}
+.lift-quote{font-family:var(--heading);font-style:italic;font-weight:300;font-size:clamp(19px,2.1vw,27px);line-height:1.5;color:var(--warm-white);margin-top:34px;max-width:24ch}
+.lift-quote .q{color:var(--amber);font-size:1.4em;line-height:0}
+.hevy-btn{display:inline-flex;align-items:center;gap:12px;margin-top:34px;padding:15px 30px;border-radius:99px;border:1px solid rgba(255,179,92,.4);color:var(--amber);font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;transition:background .4s,box-shadow .4s,transform .3s}
+.hevy-btn:hover{background:rgba(255,179,92,.1);box-shadow:0 0 34px rgba(255,179,92,.22);transform:translateY(-2px)}
+.hevy-shot{width:min(300px,70vw);margin:0 auto;border-radius:26px;border:6px solid #23232e;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:hidden;transform:rotate(2.5deg)}
+@media (max-width:900px){.lift-wrap{grid-template-columns:1fr;gap:44px}}
+
+/* ---------- strum ---------- */
+#strum .sec-overline{color:var(--gold)}
+.reel-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:56px;max-width:860px}
+.reel{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:4/4.2;display:block;border:1px solid rgba(245,242,236,.08);transition:transform .5s cubic-bezier(.2,.65,.3,1),box-shadow .5s}
+.reel img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.65,.3,1);filter:saturate(.92)}
+.reel:hover{transform:translateY(-6px);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.reel:hover img{transform:scale(1.05)}
+.reel .veil{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,10,14,.85))}
+.reel .r-label{position:absolute;left:22px;bottom:20px;right:22px;display:flex;justify-content:space-between;align-items:center}
+.reel .r-label span{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--warm-white)}
+.reel .r-play{width:42px;height:42px;border-radius:50%;border:1px solid rgba(245,242,236,.5);display:flex;align-items:center;justify-content:center;font-size:11px;background:rgba(10,10,14,.4);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.strum-quote{font-family:var(--heading);font-style:italic;font-weight:300;font-size:clamp(18px,2vw,25px);line-height:1.55;color:var(--warm-white-dim);margin-top:44px;max-width:44ch}
+.strum-quote .q{color:var(--gold);font-size:1.4em;line-height:0}
+@media (max-width:760px){.reel-grid{grid-template-columns:1fr}}
+
+/* ---------- games ---------- */
+#games .sec-overline{color:#ff9d5c}
+.game-rail{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}
+.game{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:3/4;border:1px solid rgba(245,242,236,.08);transition:transform .5s cubic-bezier(.2,.65,.3,1)}
+.game img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.65,.3,1);filter:saturate(1.05)}
+.game:hover{transform:translateY(-8px)}
+.game:hover img{transform:scale(1.07)}
+.game .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,14,.1) 30%,rgba(10,10,14,.9))}
+.game .g-info{position:absolute;left:22px;right:22px;bottom:20px}
+.game .g-info h4{font-family:var(--heading);font-weight:400;font-size:clamp(18px,1.8vw,24px)}
+.game .g-info span{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--warm-white-dim);display:block;margin-top:7px}
+.game .rank{position:absolute;top:16px;left:18px;font-family:var(--heading);font-style:italic;font-size:15px;color:rgba(245,242,236,.75);background:rgba(10,10,14,.45);border:1px solid rgba(245,242,236,.18);border-radius:99px;padding:5px 13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.games-note{margin-top:36px;font-weight:300;font-size:14px;color:var(--mist);font-style:italic}
+@media (max-width:820px){.game-rail{grid-template-columns:1fr;max-width:420px}.game{aspect-ratio:16/10}}
+
+/* ---------- connect ---------- */
+#connect{text-align:center;padding-bottom:140px}
+#connect .sec-title{margin:0 auto;max-width:900px}
+.connect-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:54px}
+.c-btn{display:inline-flex;align-items:center;gap:12px;padding:17px 34px;border-radius:99px;border:1px solid rgba(245,242,236,.16);font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;transition:border-color .4s,background .4s,transform .3s,box-shadow .4s}
+.c-btn:hover{transform:translateY(-3px)}
+.c-btn.mail:hover{border-color:var(--cool);background:var(--cool-soft);box-shadow:0 0 34px var(--cool-glow)}
+.c-btn.insta:hover{border-color:var(--pink);background:rgba(255,142,199,.08);box-shadow:0 0 34px rgba(255,142,199,.3)}
+.c-btn.git:hover{border-color:var(--gold);background:rgba(232,192,106,.08);box-shadow:0 0 34px rgba(232,192,106,.28)}
+.c-email{margin-top:44px;font-family:var(--heading);font-weight:300;font-style:italic;font-size:clamp(17px,2vw,24px);color:var(--warm-white-dim)}
+.c-email a{border-bottom:1px solid rgba(245,242,236,.25);padding-bottom:2px;transition:color .3s,border-color .3s}
+.c-email a:hover{color:var(--amber);border-color:var(--amber)}
+
+footer{padding:44px 6vw 54px;border-top:1px solid rgba(245,242,236,.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;background:var(--ink-2)}
+footer .f-mark{font-family:var(--heading);letter-spacing:.34em;font-size:12px;text-transform:uppercase}
+footer .f-sub{font-size:10.5px;letter-spacing:.14em;color:var(--mist);font-weight:300}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.001s!important}
+  .reveal{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div><div id="cursor-ring"></div>
+<div class="vignette"></div>
+<canvas id="particles"></canvas>
+<div id="tint"></div>
+
+<div id="loader">
+  <div class="line"></div>
+  <div class="mark">Aakash&nbsp;Pahuja</div>
+  <div class="line"></div>
+  <div class="bar"><i id="loader-fill"></i></div>
+  <div class="pct" id="loader-pct">0%</div>
+</div>
+
+<nav id="chapters">
+  <a href="#top" data-ch="hero"><span>Intro</span></a>
+  <a href="#apps" data-ch="apps"><span>Apps</span></a>
+  <a href="#work" data-ch="work"><span>Day Job</span></a>
+  <a href="#lift" data-ch="lift"><span>Lift</span></a>
+  <a href="#strum" data-ch="strum"><span>Strum</span></a>
+  <a href="#games" data-ch="games"><span>Play</span></a>
+  <a href="#connect" data-ch="connect"><span>Connect</span></a>
+</nav>
+
+<!-- ============ HERO SCRUB ============ -->
+<div id="animation-section">
+  <div id="canvas-container">
+    <canvas id="hero-canvas"></canvas>
+    <div class="canvas-top-grad"></div>
+    <div class="canvas-bottom-grad"></div>
+  </div>
+
+  <div class="scroll-text" data-show-at="0" data-hide-at="0.14">
+    <div class="inner">
+      <div class="hero-name">Aakash Pahuja</div>
+      <div class="hero-role">Digital Product Designer <span class="dot">◆</span> Vibe Coder</div>
+      <h1 class="hero-title"><span class="split">Welcome to my studio.</span></h1>
+      <p class="hero-sub">One room, two worlds — everything I build, and everything that builds me.</p>
+    </div>
+  </div>
+
+  <div class="scroll-text" data-show-at="0.2" data-hide-at="0.42">
+    <div class="inner">
+      <h2 class="hero-title"><em class="grad">Vibe coding</em> <span class="split">may be easy...</span></h2>
+    </div>
+  </div>
+
+  <div class="scroll-text" data-show-at="0.48" data-hide-at="0.72">
+    <div class="inner">
+      <h2 class="hero-title" style="font-size:clamp(28px,4.6vw,62px)">...but shipping experiences<br>people <em>love</em> takes</h2>
+      <div class="craft-words">
+        <span>Product&nbsp;Mindset</span><span class="sep">◆</span>
+        <span>Craft</span><span class="sep">◆</span>
+        <span>Iteration</span><span class="sep">◆</span>
+        <span class="obsession" style="text-transform:none;letter-spacing:.06em;font-size:1.5em">Obsession</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-text" data-show-at="0.8" data-hide-at="1.01">
+    <div class="inner">
+      <div class="overline">Straight out of the screen <span class="dot">◆</span> Built after hours</div>
+      <h2 class="hero-title"><span class="split">Meet the apps.</span></h2>
+    </div>
+  </div>
+
+  <div class="scroll-cue" id="scroll-cue"><span>Scroll</span><div class="stem"><i></i></div></div>
+</div>
+
+<!-- ============ APPS ============ -->
+<section class="block" id="apps">
+  <div class="sec-overline reveal">Work — 01 <span style="letter-spacing:.1em">/</span> The Apps</div>
+  <h2 class="sec-title reveal">Six ideas, shipped with <em class="obsession">obsession</em>.</h2>
+  <p class="sec-body reveal" data-delay="1">Designed, built and shipped end-to-end — nights and weekends, one obsession at a time. Private by default, offline-first, and polished until they feel inevitable. No accounts. No ads. No analytics.</p>
+
+  <div class="app-grid">
+    <div class="app-card glass reveal" style="--app-c1:#38d39f;--app-c2:#6e8bff" data-app="spends">
+      <div class="glowbar"></div>
+      <div class="app-head">
+        <div class="app-icon"><img src="assets/icon-spends.webp" alt="Spends icon"></div>
+        <div><div class="app-name">Spends</div><div class="app-tag">Offline-first expense tracker</div></div>
+      </div>
+      <p class="app-desc">Budgets around your salary and card cycles — not the calendar — and turns your bank's SMS alerts into one-tap entries. Every rupee stays on your device.</p>
+      <button class="app-more" data-open="spends">Explore →</button>
+      <div class="app-shots">
+        <div class="phone"><img src="assets/shot-spends-home.webp" alt="Spends home" loading="lazy"></div>
+        <div class="phone"><img src="assets/shot-spends-analytics.webp" alt="Spends analytics" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="app-card glass reveal" data-delay="1" style="--app-c1:#9d7bff;--app-c2:#ff8ec7" data-app="digest">
+      <div class="glowbar"></div>
+      <div class="app-head">
+        <div class="app-icon"><img src="assets/icon-digest.webp" alt="Notification Digest icon"></div>
+        <div><div class="app-name">Notification Digest</div><div class="app-tag">A calmer phone</div></div>
+      </div>
+      <p class="app-desc">Intercepts notifications before they interrupt you and delivers them as clean, organised digests at times you choose — without missing what matters.</p>
+      <button class="app-more" data-open="digest">Explore →</button>
+      <div class="app-shots">
+        <div class="phone"><img src="assets/shot-digest-home.webp" alt="Digest home" loading="lazy"></div>
+        <div class="phone"><img src="assets/shot-digest-inbox.webp" alt="Digest inbox" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="app-card glass reveal" style="--app-c1:#ffb35c;--app-c2:#ff8ec7" data-app="colorcloset">
+      <div class="glowbar"></div>
+      <div class="app-head">
+        <div class="app-icon"><img src="assets/icon-colorcloset.webp" alt="ColorCloset icon"></div>
+        <div><div class="app-name">ColorCloset</div><div class="app-tag">Wardrobe colour science</div></div>
+      </div>
+      <p class="app-desc">Turns the colours you own into a swipeable deck of outfit pairings — tuned to your skin tone and grounded in real colour science, not guesswork.</p>
+      <button class="app-more" data-open="colorcloset">Explore →</button>
+      <div class="app-shots">
+        <div class="phone"><img src="assets/shot-colorcloset-home.webp" alt="ColorCloset home" loading="lazy"></div>
+        <div class="phone"><img src="assets/shot-colorcloset-buy.webp" alt="ColorCloset what to buy" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="app-card glass reveal" data-delay="1" style="--app-c1:#6e8bff;--app-c2:#38d39f" data-app="pause">
+      <div class="glowbar"></div>
+      <div class="app-head">
+        <div class="app-icon"><img src="assets/icon-pause.webp" alt="Pause icon"></div>
+        <div><div class="app-name">Pause</div><div class="app-tag">Doom-scroll interrupter</div></div>
+      </div>
+      <p class="app-desc">A brief, glassmorphic full-screen pause after you've been scrolling too long. It doesn't block — it breaks the autopilot and lets you choose.</p>
+      <button class="app-more" data-open="pause">Explore →</button>
+      <div class="app-shots">
+        <div class="phone"><img src="assets/shot-pause-home.webp" alt="Pause home" loading="lazy"></div>
+        <div class="phone"><img src="assets/shot-pause-styles.webp" alt="Pause styles" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="app-card glass reveal" style="--app-c1:#ff9d5c;--app-c2:#ffb35c" data-app="forgeai">
+      <div class="glowbar"></div>
+      <div class="app-head">
+        <div class="app-icon"><img src="assets/icon-forgeai.webp" alt="ForgeAI icon"></div>
+        <div><div class="app-name">ForgeAI</div><div class="app-tag">AI fitness OS · demo</div></div>
+      </div>
+      <p class="app-desc">Your gym. Your AI coach. One conversation drives everything — training history, nutrition intelligence and a progressive-overload coach that knows your last session.</p>
+      <button class="app-more" data-open="forgeai">Explore →</button>
+      <div class="app-shots">
+        <div class="phone"><img src="assets/shot-forgeai-home.webp" alt="ForgeAI home" loading="lazy"></div>
+        <div class="phone"><img src="assets/shot-forgeai-chat.webp" alt="ForgeAI AI chat" loading="lazy"></div>
+      </div>
+    </div>
+
+    <div class="app-card glass reveal" data-delay="1" style="--app-c1:#ff8ec7;--app-c2:#9d7bff" data-app="bragbuddy">
+      <div class="glowbar"></div>
+      <div class="app-head">
+        <div class="app-icon"><img src="assets/icon-bragbuddy.webp" alt="BragBuddy icon"></div>
+        <div><div class="app-name">BragBuddy</div><div class="app-tag">Voice-first work logger</div></div>
+      </div>
+      <p class="app-desc">Speak twenty seconds a day; it quietly keeps an always-ready, copy-paste appraisal document organised around your own review framework.</p>
+      <button class="app-more" data-open="bragbuddy">Explore →</button>
+      <div class="app-shots">
+        <div class="phone"><img src="assets/shot-brag-home.webp" alt="BragBuddy home" loading="lazy"></div>
+        <div class="phone"><img src="assets/shot-brag-summary.webp" alt="BragBuddy generate summary" loading="lazy"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AMEX ============ -->
+<section class="block" id="work">
+  <div class="sec-overline reveal">Work — 02 <span style="letter-spacing:.1em">/</span> The Day Job</div>
+  <h2 class="sec-title reveal">Product management, at <em>enterprise scale</em>.</h2>
+  <div class="amex-panel glass reveal" data-delay="1">
+    <div class="amex-head">
+      <div class="amex-role">Sr. Associate — Digital Product Management</div>
+      <div class="amex-co">American Express</div>
+    </div>
+    <div class="amex-projects">
+      <div class="proj">
+        <span class="p-status now">Current</span>
+        <h4>ComXHub — Intake &amp; Governance Portal</h4>
+        <p>Driving product strategy for an enterprise portal that modernises how customer communications are created, governed and delivered across markets — one digital entry point for the entire lifecycle, inside a large multi-year transformation program.</p>
+      </div>
+      <div class="proj">
+        <span class="p-status done">Completed</span>
+        <h4>Raven Migration</h4>
+        <p>Led end-to-end discovery and migration of hundreds of legacy communication templates across 19 markets to a modern platform — reverse-engineering undocumented workflows and training engineering teams on the framework that made it repeatable.</p>
+      </div>
+    </div>
+    <p class="amex-prior">Before that: nearly a decade at Amex across <b>UAT delivery</b> (90+ projects, 500+ communications) and <b>customer operations leadership</b> — plus a string of founder ventures along the way: a tech consultancy, a D2C apparel brand, an online grocery store and a music-gear brand. Product mindset, learned the hard way.</p>
+  </div>
+</section>
+
+<!-- ============ PLAY DIVIDER ============ -->
+<div id="play-divider">
+  <div class="big reveal">That was work.<br>This is <em>play</em>.</div>
+  <div class="sub reveal" data-delay="1">Iron, strings and boss fights — the other half of the desk</div>
+</div>
+
+<!-- ============ LIFT ============ -->
+<section class="block" id="lift">
+  <div class="sec-overline reveal">Play — 01 <span style="letter-spacing:.1em">/</span> Under the Bar</div>
+  <div class="lift-wrap">
+    <div>
+      <div class="stat-huge reveal"><span id="kg-counter" data-target="9775">0</span><span class="unit">&nbsp;kg</span></div>
+      <div class="stat-cap reveal" data-delay="1">moved since 2022 — every single rep on record</div>
+      <p class="lift-quote reveal" data-delay="2"><span class="q">“</span>This is what keeps me sane. And joyful.<span class="q">”</span></p>
+      <a class="hevy-btn reveal" data-delay="3" href="https://hevy.com/user/aucksy" target="_blank" rel="noopener">View my Hevy log ↗</a>
+    </div>
+    <div class="reveal" data-delay="2"><div class="hevy-shot"><img src="assets/hevy.webp" alt="Hevy workout tracker profile" loading="lazy"></div></div>
+  </div>
+</section>
+
+<!-- ============ STRUM ============ -->
+<section class="block" id="strum">
+  <div class="sec-overline reveal">Play — 02 <span style="letter-spacing:.1em">/</span> Strings Attached</div>
+  <h2 class="sec-title reveal">Guitar, voice &amp; a <em>quiet mind</em>.</h2>
+  <div class="reel-grid">
+    <a class="reel reveal" data-delay="1" href="https://www.instagram.com/reel/DUdT5r1kp9N/" target="_blank" rel="noopener">
+      <img src="assets/guitar-1.webp" alt="Guitar and singing reel" loading="lazy">
+      <div class="veil"></div>
+      <div class="r-label"><span>Watch the reel</span><div class="r-play">▶</div></div>
+    </a>
+    <a class="reel reveal" data-delay="2" href="https://www.instagram.com/reel/DSPxuoskiJu/" target="_blank" rel="noopener">
+      <img src="assets/guitar-2.webp" alt="Guitar and singing reel" loading="lazy">
+      <div class="veil"></div>
+      <div class="r-label"><span>Watch the reel</span><div class="r-play">▶</div></div>
+    </a>
+  </div>
+  <p class="strum-quote reveal" data-delay="2"><span class="q">“</span>This is what keeps me calm — and guilt-free on the days the PS5 wins.<span class="q">”</span></p>
+</section>
+
+<!-- ============ GAMES ============ -->
+<section class="block" id="games">
+  <div class="sec-overline reveal">Play — 03 <span style="letter-spacing:.1em">/</span> On the PS5</div>
+  <h2 class="sec-title reveal">Three worlds I <em>never</em> want to leave.</h2>
+  <div class="game-rail">
+    <div class="game reveal">
+      <img src="assets/game-eldenring.webp" alt="Elden Ring — the Erdtree" loading="lazy">
+      <div class="veil"></div><div class="rank">all-time №1</div>
+      <div class="g-info"><h4>Elden Ring</h4><span>Maidenless &amp; loving it</span></div>
+    </div>
+    <div class="game reveal" data-delay="1">
+      <img src="assets/game-godofwar.webp" alt="God of War" loading="lazy">
+      <div class="veil"></div><div class="rank">father figure</div>
+      <div class="g-info"><h4>God of War</h4><span>BOY. The best story ever told</span></div>
+    </div>
+    <div class="game reveal" data-delay="2">
+      <img src="assets/game-wukong.webp" alt="Black Myth: Wukong" loading="lazy">
+      <div class="veil"></div><div class="rank">72 bosses later</div>
+      <div class="g-info"><h4>Black Myth: Wukong</h4><span>Poetry with a staff</span></div>
+    </div>
+  </div>
+  <p class="games-note reveal" data-delay="2">Warning: mentioning any of these three around me may cost you an hour.</p>
+</section>
+
+<!-- ============ CONNECT ============ -->
+<section class="block" id="connect">
+  <div class="sec-overline reveal" style="justify-content:center;color:var(--amber)">The post-credits scene</div>
+  <h2 class="sec-title reveal">Let's build something<br>people <em class="obsession">love</em>.</h2>
+  <div class="connect-row">
+    <a class="c-btn mail reveal" data-delay="1" href="mailto:connect@aakashpahuja.in">✉ &nbsp;Email me</a>
+    <a class="c-btn insta reveal" data-delay="2" href="https://instagram.com/aakashpahuja108" target="_blank" rel="noopener">◎ &nbsp;Instagram</a>
+    <a class="c-btn git reveal" data-delay="3" href="https://github.com/aucksy" target="_blank" rel="noopener">⌥ &nbsp;GitHub</a>
+  </div>
+  <p class="c-email reveal" data-delay="3"><a href="mailto:connect@aakashpahuja.in">connect@aakashpahuja.in</a></p>
+</section>
+
+<footer>
+  <div class="f-mark">Aakash Pahuja</div>
+  <div class="f-sub">Designed &amp; vibe-coded with obsession · Gurugram, India · © 2026</div>
+</footer>
+
+<!-- ============ APP MODAL ============ -->
+<div id="app-modal" role="dialog" aria-modal="true">
+  <div class="backdrop" data-close></div>
+  <div class="sheet">
+    <button class="close" data-close>Close ✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+/* ==================================================================
+   0. Data — app modal content
+================================================================== */
+const APPS = {
+  spends:{name:'Spends',tag:'Private, offline-first expense tracker · Android',icon:'assets/icon-spends.webp',
+    body:'Most trackers make you do the work: type every spend, and read your balance against a calendar month that has nothing to do with when you get paid. Spends flips both — it reads your bank’s transaction SMS entirely on your phone so logging is a single tap, learns your habits as you go, and shows what’s really left based on your salary cycle and each card’s billing cycle.',
+    feats:['<b>Smart Cycle</b> — true remaining salary across salary + card billing cycles','<b>SMS Detect</b> — on-device parsing for ~25 Indian banks; one-tap add, nothing leaves your phone','<b>Self-learning</b> — remembers merchant → category and what you ignore','<b>Recurring automation</b> — rent, EMIs and salary log themselves, Doze-proof','<b>Category split</b> — one payment, many categories, live remainder','<b>Analytics</b> — hand-drawn Compose charts, cycle & instrument breakdowns','<b>Drive backup</b> — optional, AES-256 encrypted, to your own Drive','<b>No account, no ads, no analytics</b> — every rupee stays on device'],
+    shots:['assets/shot-spends-home.webp','assets/shot-spends-analytics.webp','assets/shot-spends-recurring.webp','assets/shot-spends-settings.webp']},
+  digest:{name:'Notification Digest',tag:'A calmer phone, without missing what matters',icon:'assets/icon-digest.webp',
+    body:'Notification Digest intercepts notifications before they interrupt you, stores them privately on your device, and delivers them as clean, organised digests at the times you choose. Obviously-critical apps — messages, OTPs, calls, alarms — stay real-time by default; everything else is your call.',
+    feats:['<b>Digest, don’t disturb</b> — silent collection, one grouped delivery','<b>Almost no setup</b> — install → grant → pick a schedule → done','<b>Inbox like email</b> — search, filter, swipe, multi-select','<b>Deep linking</b> — restores the exact chat or thread when Android allows','<b>Digest history</b> — every batch kept and searchable','<b>Interruption savings</b> — a quiet count of avoided distractions','<b>Smart suggestions</b> — purely volume-based, never pushy','<b>Material 3</b> — dynamic colour, custom violet design language'],
+    shots:['assets/shot-digest-home.webp','assets/shot-digest-inbox.webp','assets/shot-digest-selector.webp']},
+  colorcloset:{name:'ColorCloset',tag:'Wardrobe colour pairings, grounded in colour science',icon:'assets/icon-colorcloset.webp',
+    body:'A calm, editorial app that turns the colours in your wardrobe into a swipeable deck of outfit pairings — tuned to your skin tone and grounded in a curated, cross-referenced colour dataset (Pantone, Monk Skin Tone research and more), not guesswork.',
+    feats:['<b>Style me</b> — Tinder-style deck built only from colours you own','<b>Four wardrobes</b> — Men & Women × Formal & Casual','<b>Skin-tone aware</b> — 10-point Monk scale steers what flatters','<b>Colours to buy</b> — the one colour that unlocks the most new looks','<b>Honest copy</b> — every card explains why a pairing works','<b>Backup & restore</b> — plain-text and Google Drive'],
+    shots:['assets/shot-colorcloset-home.webp','assets/shot-colorcloset-skintone.webp','assets/shot-colorcloset-buy.webp']},
+  pause:{name:'Pause',tag:'A minimal doom-scrolling interrupter',icon:'assets/icon-pause.webp',
+    body:'Pause watches which app is in the foreground and, after a configurable stretch of continuous scrolling, shows a brief, full-screen, glassmorphic overlay. It exists only to break attention momentum and let you consciously decide whether to keep going. Not a blocker, not parental control — no accounts, no analytics, nothing leaves the device.',
+    feats:['<b>Interrupt the autopilot</b> — gentle, full-screen, beautiful','<b>Your apps, your rules</b> — Instagram, Reddit, X, TikTok, YouTube & more','<b>Interrupt styles</b> — pick the vibe of your pause','<b>Private by design</b> — zero data collection'],
+    shots:['assets/shot-pause-home.webp','assets/shot-pause-styles.webp']},
+  forgeai:{name:'ForgeAI',tag:'Your gym · your AI coach · your lifetime progress',icon:'assets/icon-forgeai.webp',
+    body:'A premium Android demo for gym owners: an AI Fitness Operating System that makes members loyal — their coach, complete training history, nutrition intelligence and progressive-overload coaching live inside the gym’s own app. One conversation drives everything: “I did bench 80 kg for 8, 7, 6”… and the AI updates structured data.',
+    feats:['<b>Progressive Overload Coach</b> — last session → today’s target → why','<b>Conversation-first</b> — log lifts, days and meals by chat or photo','<b>Bring your own key</b> — Claude or OpenAI, or fully offline local coach','<b>Demo-ready</b> — 3 months of realistic training data built in'],
+    shots:['assets/shot-forgeai-home.webp','assets/shot-forgeai-chat.webp','assets/shot-forgeai-analytics.webp']},
+  bragbuddy:{name:'BragBuddy',tag:'Voice-first daily work logger',icon:'assets/icon-bragbuddy.webp',
+    body:'Speak (or type) about twenty seconds a day; BragBuddy cleans it into structured, categorised bullets organised around your own appraisal framework — and at review time generates a crisp, curated summary you can paste straight into your review.',
+    feats:['<b>Always ready</b> — your appraisal doc writes itself all year','<b>Anonymous</b> — never asks for your company name','<b>Works instantly</b> — sensible default framework, no blank setup','<b>Local-first</b> — your record and audio stay on the phone'],
+    shots:['assets/shot-brag-home.webp','assets/shot-brag-goals.webp','assets/shot-brag-voice.webp','assets/shot-brag-summary.webp']}
+};
+
+/* ==================================================================
+   1. Custom cursor
+================================================================== */
+(function(){
+  const dot=document.getElementById('cursor-dot'),ring=document.getElementById('cursor-ring');
+  if(matchMedia('(hover:none)').matches||innerWidth<=900)return;
+  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx-3}px,${my-3}px)`});
+  (function loop(){rx+=(mx-rx)*.16;ry+=(my-ry)*.16;ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;requestAnimationFrame(loop)})();
+  document.addEventListener('mouseover',e=>{if(e.target.closest('a,button,.app-card,.reel,.game'))ring.classList.add('hovering')});
+  document.addEventListener('mouseout',e=>{if(e.target.closest('a,button,.app-card,.reel,.game'))ring.classList.remove('hovering')});
+})();
+
+/* ==================================================================
+   2. Ambient particles
+================================================================== */
+(function(){
+  const cv=document.getElementById('particles'),ctx=cv.getContext('2d');
+  const N=matchMedia('(max-width:900px)').matches?18:40;
+  let W,H,ps=[];
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(let i=0;i<N;i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.3+Math.random()*1.5,vx:(Math.random()-.5)*.14,vy:-(.04+Math.random()*.16),o:.05+Math.random()*.3,ph:Math.random()*6.28});
+  let t=0;
+  (function loop(){
+    t+=.008;ctx.clearRect(0,0,W,H);
+    for(const p of ps){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.y<-4)p.y=H+4;if(p.x<-4)p.x=W+4;if(p.x>W+4)p.x=-4;
+      const tw=p.o*(0.6+0.4*Math.sin(t*2+p.ph));
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.28);
+      ctx.fillStyle=`rgba(245,242,236,${tw})`;ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ==================================================================
+   3. Letter split
+================================================================== */
+document.querySelectorAll('.split').forEach(el=>{
+  const words=el.textContent.split(' ');el.textContent='';
+  let i=0;
+  words.forEach((w,wi)=>{
+    const word=document.createElement('span');
+    word.style.display='inline-block';word.style.whiteSpace='nowrap';
+    [...w].forEach(c=>{
+      const s=document.createElement('span');s.className='ch';s.textContent=c;
+      s.style.transitionDelay=(i++*28)+'ms';word.appendChild(s);
+    });
+    el.appendChild(word);
+    if(wi<words.length-1)el.appendChild(document.createTextNode(' '));
+  });
+});
+
+/* ==================================================================
+   4. Scroll-dwell engine + frame scrub  (adapted from the
+      animated-website skill: gaussian dwell → LUT → inverse remap)
+================================================================== */
+const FRAME_COUNT=120;
+const IS_MOBILE=matchMedia('(max-width:900px)').matches||matchMedia('(hover:none)').matches&&innerWidth<1024;
+const FRAME_DIR=IS_MOBILE?'frames/mobile':'frames/desktop';
+const framePath=i=>`${FRAME_DIR}/frame-${String(i+1).padStart(4,'0')}.webp`;
+const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const DWELLS=[0.05,0.31,0.60,0.90];       // aligned with scroll-text show ranges
+const DWELL_WIDTH=0.05,DWELL_PEAK=3.4,REMAP_N=2000;
+let REMAP=null;
+(function buildRemap(){
+  const d=new Array(REMAP_N+1);
+  for(let i=0;i<=REMAP_N;i++){
+    const x=i/REMAP_N;let v=1;
+    for(const c of DWELLS)v+=DWELL_PEAK*Math.exp(-((x-c)**2)/(2*DWELL_WIDTH**2));
+    d[i]=v;
+  }
+  const cum=new Array(REMAP_N+1);cum[0]=0;
+  for(let i=1;i<=REMAP_N;i++)cum[i]=cum[i-1]+(d[i-1]+d[i])/2;
+  const tot=cum[REMAP_N];
+  for(let i=0;i<=REMAP_N;i++)cum[i]/=tot;
+  // invert: for scroll s (uniform), find progress p where cum(p)=s
+  REMAP=s=>{
+    if(s<=0)return 0;if(s>=1)return 1;
+    let lo=0,hi=REMAP_N;
+    while(hi-lo>1){const mid=(lo+hi)>>1;(cum[mid]<s)?lo=mid:hi=mid}
+    const f=(s-cum[lo])/(cum[hi]-cum[lo]||1e-9);
+    return (lo+f)/REMAP_N;
+  };
+})();
+
+/* frame loading — critical first, then batches */
+const frames=new Array(FRAME_COUNT).fill(null);
+let loadedCount=0,firstDrawn=false;
+const loaderFill=document.getElementById('loader-fill'),loaderPct=document.getElementById('loader-pct'),loader=document.getElementById('loader');
+function noteLoad(){
+  loadedCount++;
+  const pct=Math.round(loadedCount/FRAME_COUNT*100);
+  loaderFill.style.width=pct+'%';loaderPct.textContent=pct+'%';
+  if(loadedCount>=Math.min(24,FRAME_COUNT)&&!firstDrawn){firstDrawn=true;beginExperience()}
+  if(loadedCount>=FRAME_COUNT){loaderFill.style.width='100%';loaderPct.textContent='100%'}
+}
+function loadFrame(i){
+  return new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>{frames[i]=im;noteLoad();res()};
+    im.onerror=()=>{noteLoad();res()};
+    im.src=framePath(i);
+  });
+}
+(async function loadAll(){
+  // critical: 24 evenly spaced
+  const critical=[];for(let k=0;k<24;k++)critical.push(Math.round(k*(FRAME_COUNT-1)/23));
+  await Promise.all([...new Set(critical)].map(loadFrame));
+  // rest in batches of 12
+  const rest=[];for(let i=0;i<FRAME_COUNT;i++)if(!frames[i])rest.push(i);
+  for(let b=0;b<rest.length;b+=12)await Promise.all(rest.slice(b,b+12).map(loadFrame));
+})();
+
+/* canvas draw */
+const cv=document.getElementById('hero-canvas'),ctx=cv.getContext('2d');
+let CW,CH,DPR;
+function sizeCanvas(){
+  DPR=Math.min(devicePixelRatio||1,2);
+  CW=cv.clientWidth;CH=cv.clientHeight;
+  cv.width=CW*DPR;cv.height=CH*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  drawFrame(Math.round(currentFrame),true);
+}
+function nearestLoaded(i){
+  if(frames[i])return frames[i];
+  for(let d=1;d<FRAME_COUNT;d++){
+    if(frames[i-d])return frames[i-d];
+    if(frames[i+d])return frames[i+d];
+  }
+  return null;
+}
+let lastDrawn=-1;
+function drawFrame(i,force){
+  if(i===lastDrawn&&!force)return;
+  const im=nearestLoaded(Math.max(0,Math.min(FRAME_COUNT-1,i)));
+  if(!im)return;
+  lastDrawn=i;
+  // cover fit, centre-weighted (phones crop 16:9 to centre)
+  const ir=im.width/im.height,cr=CW/CH;
+  let dw,dh,dx,dy;
+  if(cr>ir){dw=CW;dh=CW/ir;dx=0;dy=(CH-dh)/2}
+  else{dh=CH;dw=CH*ir;dx=(CW-dw)/2;dy=0}
+  ctx.clearRect(0,0,CW,CH);
+  ctx.drawImage(im,dx,dy,dw,dh);
+}
+
+/* scrub loop */
+const section=document.getElementById('animation-section');
+const texts=[...document.querySelectorAll('.scroll-text')];
+const cue=document.getElementById('scroll-cue');
+let currentFrame=0,targetFrame=0;
+const LERP=0.11;
+function getScrollProgress(){
+  const r=section.getBoundingClientRect();
+  return Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)));
+}
+function tick(){
+  const raw=getScrollProgress();
+  const p=REDUCED?raw:REMAP(raw);
+  targetFrame=p*(FRAME_COUNT-1);
+  currentFrame+=(targetFrame-currentFrame)*(REDUCED?1:LERP);
+  if(Math.abs(targetFrame-currentFrame)<.02)currentFrame=targetFrame;
+  drawFrame(Math.round(currentFrame));
+  // text visibility only while hero section on screen
+  const heroOn=section.getBoundingClientRect().bottom>innerHeight*.5;
+  texts.forEach(t=>{
+    const a=+t.dataset.showAt,b=+t.dataset.hideAt;
+    t.classList.toggle('visible',heroOn&&p>=a&&p<b);
+  });
+  cue.classList.toggle('on',heroOn&&raw<.03);
+  requestAnimationFrame(tick);
+}
+function beginExperience(){
+  sizeCanvas();
+  loader.classList.add('done');
+  requestAnimationFrame(tick);
+}
+addEventListener('resize',sizeCanvas);
+// safety: if network stalls badly, still start after 8s with whatever loaded
+setTimeout(()=>{if(!firstDrawn&&loadedCount>0){firstDrawn=true;beginExperience()}},8000);
+
+/* ==================================================================
+   5. Reveal on scroll
+================================================================== */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inview');io.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ==================================================================
+   6. Chapter nav + cool→warm tint drift
+================================================================== */
+const chapterLinks=[...document.querySelectorAll('#chapters a')];
+const chapterMap=[
+  {id:'animation-section',ch:'hero'},{id:'apps',ch:'apps'},{id:'work',ch:'work'},
+  {id:'lift',ch:'lift'},{id:'strum',ch:'strum'},{id:'games',ch:'games'},{id:'connect',ch:'connect'}
+];
+const tint=document.getElementById('tint');
+const chaptersNav=document.getElementById('chapters');
+let lastPage=0,lastW=-1;
+function pageLoop(now){
+  requestAnimationFrame(pageLoop);
+  if(now-lastPage<120)return;           // throttle: layout reads + style writes ~8x/s
+  lastPage=now;
+  const mid=innerHeight*.5;let active='hero';
+  for(const m of chapterMap){
+    const el=document.getElementById(m.id);if(!el)continue;
+    const r=el.getBoundingClientRect();
+    if(r.top<=mid&&r.bottom>mid)active=m.ch;
+  }
+  chapterLinks.forEach(a=>a.classList.toggle('active',a.dataset.ch===active));
+  // temperature drift: 0 (cool) → 1 (warm) across whole document
+  const total=document.documentElement.scrollHeight-innerHeight;
+  const w=Math.round(Math.max(0,Math.min(1,total?scrollY/total:0))*50)/50;
+  if(w!==lastW){
+    lastW=w;
+    const cool=[110,139,255],warm=[255,179,92];
+    const c=cool.map((v,i)=>Math.round(v+(warm[i]-v)*w));
+    tint.style.background=`linear-gradient(180deg,rgba(${c[0]},${c[1]},${c[2]},${0.05+w*0.03}),transparent 60%)`;
+    chaptersNav.classList.toggle('warm',w>.5);
+  }
+}
+requestAnimationFrame(pageLoop);
+chapterLinks[0].addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:'smooth'})});
+
+/* ==================================================================
+   7. Stat counter
+================================================================== */
+(function(){
+  const el=document.getElementById('kg-counter');if(!el)return;
+  const target=+el.dataset.target;
+  const obs=new IntersectionObserver(es=>{
+    if(!es[0].isIntersecting)return;obs.disconnect();
+    const t0=performance.now(),D=1900;
+    (function step(now){
+      const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);
+      el.textContent=Math.round(target*e).toLocaleString('en-IN');
+      if(k<1)requestAnimationFrame(step);
+    })(t0);
+  },{threshold:.5});
+  obs.observe(el);
+})();
+
+/* ==================================================================
+   8. App modal
+================================================================== */
+const modal=document.getElementById('app-modal'),mc=document.getElementById('modal-content');
+let lockY=0;
+function lockScroll(){
+  lockY=scrollY;
+  Object.assign(document.body.style,{position:'fixed',top:(-lockY)+'px',left:'0',right:'0',width:'100%'});
+}
+function unlockScroll(){
+  Object.assign(document.body.style,{position:'',top:'',left:'',right:'',width:''});
+  scrollTo(0,lockY);
+}
+function openApp(key){
+  const a=APPS[key];if(!a)return;
+  const iconHtml=a.icon
+    ?`<img src="${a.icon}" alt="" style="object-fit:cover">`
+    :`<span style="display:inline-flex;width:44px;height:44px;border-radius:11px;align-items:center;justify-content:center;background:${a.monoGrad};color:#0d0d12;font-style:italic;font-weight:600">${a.mono}</span>`;
+  mc.innerHTML=`<h3>${iconHtml}${a.name}</h3><div class="m-tag">${a.tag}</div>
+    <p class="m-body">${a.body}</p>
+    <ul>${a.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
+    ${a.shots.length?`<div class="m-shots">${a.shots.map(s=>`<img src="${s}" alt="${a.name} screenshot" loading="lazy">`).join('')}</div>`:''}`;
+  modal.classList.add('open');lockScroll();
+}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openApp(b.dataset.open)));
+document.querySelectorAll('.app-card').forEach(c=>c.addEventListener('click',e=>{
+  if(e.target.closest('.app-more'))return;openApp(c.dataset.app);
+}));
+modal.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{modal.classList.remove('open');unlockScroll()}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open')){modal.classList.remove('open');unlockScroll()}});
+</script>
+</body>
+</html>
