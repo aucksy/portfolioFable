@@ -1,6 +1,6 @@
 {
   "source": {
-    "filename": "hero-v4.mp4",
+    "filename": "hero-flythrough.mp4",
     "duration": 6.04,
     "resolution": "1920x1080",
     "fps": 24.0,
@@ -10,23 +10,23 @@
   "frames": {
     "target_count": 120,
     "format": "webp",
-    "quality": 58,
+    "quality": 76,
     "naming_pattern": "frame-{NNNN}.webp"
   },
   "recommended_scroll_height": "400vh",
-  "created": "2026-07-06T13:09:59",
+  "created": "2026-07-06T16:58:14",
   "desktop": {
     "resolution": "1600x900",
     "actual_count": 120,
-    "total_bytes": 6358424,
-    "avg_frame_bytes": 52986,
-    "total_mb": 6.06
+    "total_bytes": 8137886,
+    "avg_frame_bytes": 67815,
+    "total_mb": 7.76
   },
   "mobile": {
-    "resolution": "896x504",
+    "resolution": "1024x576",
     "actual_count": 120,
-    "total_bytes": 2966918,
-    "avg_frame_bytes": 24724,
-    "total_mb": 2.83
+    "total_bytes": 4583958,
+    "avg_frame_bytes": 38199,
+    "total_mb": 4.37
   }
 }

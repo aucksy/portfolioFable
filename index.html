@@ -72,7 +72,7 @@ button{font-family:inherit;cursor:none;border:none;background:none;color:inherit
 /* ---------- hero scrub ---------- */
 #animation-section{position:relative;height:750vh}
 #canvas-container{position:sticky;top:0;height:100vh;width:100%;overflow:hidden}
-#hero-canvas{width:100%;height:100%;display:block;transform:translateZ(0);will-change:transform;backface-visibility:hidden}
+#hero-canvas{width:100%;height:100%;display:block;transform:translateZ(0);will-change:transform}
 .canvas-bottom-grad{position:absolute;left:0;right:0;bottom:0;height:38vh;background:linear-gradient(180deg,transparent,rgba(11,11,16,.78));pointer-events:none}
 .canvas-top-grad{position:absolute;left:0;right:0;top:0;height:14vh;background:linear-gradient(0deg,transparent,rgba(11,11,16,.5));pointer-events:none}
 
@@ -681,7 +681,7 @@ function loadFrame(i){
 })();
 
 /* canvas draw */
-const cv=document.getElementById('hero-canvas'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true});
+const cv=document.getElementById('hero-canvas'),ctx=cv.getContext('2d',{alpha:false});
 let CW,CH,DPR,secTop=0,secRange=1;
 function measureScroll(){
   // cache section metrics so the scrub loop never forces layout (no getBoundingClientRect per frame)
@@ -689,11 +689,12 @@ function measureScroll(){
   secRange=Math.max(1,section.offsetHeight-innerHeight);
 }
 function sizeCanvas(){
-  DPR=IS_MOBILE?1:Math.min(devicePixelRatio||1,2);   // full-screen redraw every frame — DPR 1 on phones cuts fill-rate ~4x
+  DPR=Math.min(devicePixelRatio||1,IS_MOBILE?1.5:2);   // 1.5 keeps phones crisp while still cutting fill-rate vs full retina
   CW=cv.clientWidth;CH=cv.clientHeight;
   cv.width=CW*DPR;cv.height=CH*DPR;
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  ctx.imageSmoothingQuality=IS_MOBILE?'low':'high';
+  ctx.imageSmoothingEnabled=true;
+  ctx.imageSmoothingQuality='high';   // smooth resampling — low quality was causing blocky pixelation
   measureScroll();
   drawFrame(Math.round(currentFrame),true);
 }
