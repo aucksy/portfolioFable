@@ -48,6 +48,7 @@ button{font-family:inherit;cursor:none;border:none;background:none;color:inherit
 /* ---------- overlays ---------- */
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:99;background:radial-gradient(ellipse at center,transparent 52%,rgba(8,8,12,.5) 100%)}
 #particles{position:fixed;inset:0;pointer-events:none;z-index:15;opacity:.5}
+@media (max-width:900px),(hover:none){#particles{display:none}}
 #tint{position:fixed;inset:0;pointer-events:none;z-index:5;transition:background 1.2s ease;background:linear-gradient(180deg,rgba(110,139,255,.05),transparent 60%)}
 
 /* ---------- loader ---------- */
@@ -71,7 +72,7 @@ button{font-family:inherit;cursor:none;border:none;background:none;color:inherit
 /* ---------- hero scrub ---------- */
 #animation-section{position:relative;height:750vh}
 #canvas-container{position:sticky;top:0;height:100vh;width:100%;overflow:hidden}
-#hero-canvas{width:100%;height:100%;display:block}
+#hero-canvas{width:100%;height:100%;display:block;transform:translateZ(0);will-change:transform;backface-visibility:hidden}
 .canvas-bottom-grad{position:absolute;left:0;right:0;bottom:0;height:38vh;background:linear-gradient(180deg,transparent,rgba(11,11,16,.78));pointer-events:none}
 .canvas-top-grad{position:absolute;left:0;right:0;top:0;height:14vh;background:linear-gradient(0deg,transparent,rgba(11,11,16,.5));pointer-events:none}
 
@@ -577,8 +578,9 @@ const APPS = {
    2. Ambient particles
 ================================================================== */
 (function(){
+  if(matchMedia('(max-width:900px)').matches||matchMedia('(hover:none)').matches)return; // skip on mobile — saves a full-screen compositing layer
   const cv=document.getElementById('particles'),ctx=cv.getContext('2d');
-  const N=matchMedia('(max-width:900px)').matches?18:40;
+  const N=40;
   let W,H,ps=[];
   function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
   size();addEventListener('resize',size);
@@ -663,7 +665,8 @@ function noteLoad(){
 function loadFrame(i){
   return new Promise(res=>{
     const im=new Image();
-    im.onload=()=>{frames[i]=im;noteLoad();res()};
+    im.decoding='async';
+    im.onload=()=>{frames[i]=im;noteLoad();res();if(im.decode)im.decode().catch(()=>{})};
     im.onerror=()=>{noteLoad();res()};
     im.src=framePath(i);
   });
@@ -678,13 +681,20 @@ function loadFrame(i){
 })();
 
 /* canvas draw */
-const cv=document.getElementById('hero-canvas'),ctx=cv.getContext('2d');
-let CW,CH,DPR;
+const cv=document.getElementById('hero-canvas'),ctx=cv.getContext('2d',{alpha:false,desynchronized:true});
+let CW,CH,DPR,secTop=0,secRange=1;
+function measureScroll(){
+  // cache section metrics so the scrub loop never forces layout (no getBoundingClientRect per frame)
+  secTop=section.offsetTop;
+  secRange=Math.max(1,section.offsetHeight-innerHeight);
+}
 function sizeCanvas(){
-  DPR=Math.min(devicePixelRatio||1,2);
+  DPR=IS_MOBILE?1:Math.min(devicePixelRatio||1,2);   // full-screen redraw every frame — DPR 1 on phones cuts fill-rate ~4x
   CW=cv.clientWidth;CH=cv.clientHeight;
   cv.width=CW*DPR;cv.height=CH*DPR;
   ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.imageSmoothingQuality=IS_MOBILE?'low':'high';
+  measureScroll();
   drawFrame(Math.round(currentFrame),true);
 }
 function nearestLoaded(i){
@@ -706,8 +716,7 @@ function drawFrame(i,force){
   let dw,dh,dx,dy;
   if(cr>ir){dw=CW;dh=CW/ir;dx=0;dy=(CH-dh)/2}
   else{dh=CH;dw=CH*ir;dx=(CW-dw)/2;dy=0}
-  ctx.clearRect(0,0,CW,CH);
-  ctx.drawImage(im,dx,dy,dw,dh);
+  ctx.drawImage(im,dx,dy,dw,dh);   // cover-fit fully repaints; opaque ctx makes clearRect unnecessary
 }
 
 /* scrub loop */
@@ -715,10 +724,9 @@ const section=document.getElementById('animation-section');
 const texts=[...document.querySelectorAll('.scroll-text')];
 const cue=document.getElementById('scroll-cue');
 let currentFrame=0,targetFrame=0;
-const LERP=0.11;
+const LERP=IS_MOBILE?0.2:0.11;   // snappier tracking on mobile so frames don't lag behind the fling
 function getScrollProgress(){
-  const r=section.getBoundingClientRect();
-  return Math.max(0,Math.min(1,-r.top/(r.height-innerHeight)));
+  return Math.max(0,Math.min(1,(scrollY-secTop)/secRange));   // from cached metrics — no layout thrash
 }
 function tick(){
   const raw=getScrollProgress();
@@ -727,8 +735,8 @@ function tick(){
   currentFrame+=(targetFrame-currentFrame)*(REDUCED?1:LERP);
   if(Math.abs(targetFrame-currentFrame)<.02)currentFrame=targetFrame;
   drawFrame(Math.round(currentFrame));
-  // text visibility only while hero section on screen
-  const heroOn=section.getBoundingClientRect().bottom>innerHeight*.5;
+  // text visibility only while hero section on screen (scrollY-based, no getBoundingClientRect)
+  const heroOn=scrollY<secTop+secRange+innerHeight*0.5;
   texts.forEach(t=>{
     const a=+t.dataset.showAt,b=+t.dataset.hideAt;
     t.classList.toggle('visible',heroOn&&p>=a&&p<b);
@@ -742,6 +750,7 @@ function beginExperience(){
   requestAnimationFrame(tick);
 }
 addEventListener('resize',sizeCanvas);
+addEventListener('orientationchange',()=>setTimeout(sizeCanvas,120));
 // safety: if network stalls badly, still start after 8s with whatever loaded
 setTimeout(()=>{if(!firstDrawn&&loadedCount>0){firstDrawn=true;beginExperience()}},8000);
 
@@ -766,13 +775,15 @@ function pageLoop(now){
   requestAnimationFrame(pageLoop);
   if(now-lastPage<120)return;           // throttle: layout reads + style writes ~8x/s
   lastPage=now;
-  const mid=innerHeight*.5;let active='hero';
-  for(const m of chapterMap){
-    const el=document.getElementById(m.id);if(!el)continue;
-    const r=el.getBoundingClientRect();
-    if(r.top<=mid&&r.bottom>mid)active=m.ch;
+  if(!IS_MOBILE){                        // chapter dots are hidden on mobile — skip their rect scan
+    const mid=innerHeight*.5;let active='hero';
+    for(const m of chapterMap){
+      const el=document.getElementById(m.id);if(!el)continue;
+      const r=el.getBoundingClientRect();
+      if(r.top<=mid&&r.bottom>mid)active=m.ch;
+    }
+    chapterLinks.forEach(a=>a.classList.toggle('active',a.dataset.ch===active));
   }
-  chapterLinks.forEach(a=>a.classList.toggle('active',a.dataset.ch===active));
   // temperature drift: 0 (cool) → 1 (warm) across whole document
   const total=document.documentElement.scrollHeight-innerHeight;
   const w=Math.round(Math.max(0,Math.min(1,total?scrollY/total:0))*50)/50;
